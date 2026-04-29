@@ -1,0 +1,153 @@
+let paddle;
+let paddleX, paddleY;
+let ballVx;
+let ballVy;
+let ballX, ballY;
+let ball;
+let bricks = [];
+let score = 0;
+let mode = "start screen";
+let level;
+
+function setup() {
+ createCanvas(800, 600);
+ paddleX = width / 2 - 40;
+ paddleY = height / 2 + 200;
+ ballX = 300;
+ ballY = 300;
+ ballVx = 4;
+ ballVy = 3;
+ colorMode(HSB);
+
+ for (let i = 100; i <= 690; i += 90) {
+   bricks.push({ x: i, y: 60, alive: true, hue: random(0, 360) });
+ }
+ for (let i = 100; i <= 690; i += 90) {
+   bricks.push({ x: i, y: 120, alive: true, hue: random(0, 360) });
+ }
+ for (let i = 100; i <= 690; i += 90) {
+   bricks.push({ x: i, y: 180, alive: true, hue: random(0, 360) });
+ }
+ for (let i = 100; i <= 690; i += 90) {
+   bricks.push({ x: i, y: 240, alive: true, hue: random(0, 360) });
+ }
+}
+
+// 87= w, 65= a, 68=d, 83=s
+
+function draw() {
+ background(220);
+ if (mode == "start screen") {
+   background(0);
+   rect(185, 308, 60, 30);
+   rect(335, 308, 90, 30);
+   rect(523, 308, 60, 30);
+   rect(295, 236, 184, 30);
+
+   textSize(23);
+   text("Choose the level", 300, 260);
+   text("easy", 190, 330);
+   text("medium", 340, 330);
+   text("hard", 530, 330);
+ } else {
+   playGame();
+ }
+}
+
+function mousePressed() {
+ if (mode == "start screen" && mouseX >= 185 && mouseX <= 225 && mouseY >= 308 && mouseY <= 338) {
+   mode = "easy";
+   ballVx = 8;
+   ballVy = 8;
+ }
+ else if (mode == "start screen" && mouseX >= 335 && mouseX <= 425 && mouseY >= 308 && mouseY <= 338) {
+   mode = "medium";
+   ballVx = 12;
+   ballVy = 12;
+ }
+ else if (mode == "start screen" && mouseX >= 523 && mouseX <= 583 && mouseY >= 308 && mouseY <= 338) {
+   mode = "hard";
+   ballVx = 16;
+   ballVy = 16;
+ }
+}
+
+function playGame() {
+ ballX -= ballVx;
+ ballY -= ballVy;
+ ball = circle(ballX, ballY, 30);
+
+ if (ballX < 10) {
+   ballVx *= -1;
+ }
+ if (ballY < 10) {
+   ballVy *= -1;
+ }
+ if (ballX >= 790) {
+   ballVx *= -1;
+ }
+ if (
+   paddleX <= ballX &&
+   ballX < paddleX + 70 &&
+   paddleY - 15 <= ballY &&
+   paddleY + 10 >= ballY
+ ) {
+   ballVy *= -1;
+ }
+
+ if (ballY > height + 20) {
+   textSize(50);
+   fill("black");
+   textFont("Cursive");
+   text("Game over!", 280, 350);
+   let mySound = new Audio("my_audio_file.wav");
+   mySound.play();
+   fill("#DCDCDC");
+   strokeWeight(0);
+   textSize(40);
+   fill("black");
+   text("Score:  " + score, 30, 450);
+
+   strokeWeight(1);
+   fill("");
+ }
+
+ //platform
+ paddle = rect(paddleX, paddleY, 70, 10);
+ if (keyIsDown(65) || keyIsDown(37)) {
+   paddleX = paddleX - 30;
+ }
+ if (keyIsDown(68) || keyIsDown(39)) {
+   paddleX = paddleX + 30;
+ }
+
+ if (paddleX <= 0) {
+   paddleX = 0;
+ }
+ if (paddleX >= width - 90) {
+   paddleX = width - 90;
+ }
+
+ //bricks
+
+ for (let i = 0; i < bricks.length; i += 1) {
+   let brick = bricks[i];
+   if (
+     ballX > brick.x - 15 &&
+     ballX < brick.x + 50 &&
+     ballY > brick.y - 15 &&
+     ballY < brick.y + 30 &&
+     brick.alive == true
+   ) {
+     brick.alive = false;
+     ballVx *= 1;
+     ballVy *= -1;
+     score += 1;
+   }
+
+   if (brick.alive == true) {
+     fill(brick.hue, 100, 100);
+     rect(brick.x, brick.y, 50, 30);
+   }
+ }
+}
